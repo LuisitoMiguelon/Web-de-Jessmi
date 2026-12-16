@@ -19,7 +19,7 @@ const MODE_KEY = 'jessmi_active_role';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<Usuario | null>(() => {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = sessionStorage.getItem(USER_KEY);
     if (!raw || !getToken()) return null;
     try {
       return JSON.parse(raw) as Usuario;
@@ -29,15 +29,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [activeRole, setActiveRoleState] = useState<RolUsuario>(() => {
-    const saved = localStorage.getItem(MODE_KEY) as RolUsuario | null;
+    const saved = sessionStorage.getItem(MODE_KEY) as RolUsuario | null;
     if (saved === 'ADMIN' || saved === 'VENDEDOR') return saved;
     return user?.rol || 'VENDEDOR';
   });
 
   const logout = () => {
     setToken(null);
-    localStorage.removeItem(USER_KEY);
-    localStorage.removeItem(MODE_KEY);
+    sessionStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(MODE_KEY);
     setUser(null);
   };
 
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const setActiveRole = (rol: RolUsuario) => {
     setActiveRoleState(rol);
-    localStorage.setItem(MODE_KEY, rol);
+    sessionStorage.setItem(MODE_KEY, rol);
   };
 
   const login = async (username: string, password: string): Promise<Usuario> => {
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       body: JSON.stringify({ username: username.trim(), password }),
     });
     setToken(res.token);
-    localStorage.setItem(USER_KEY, JSON.stringify(res.usuario));
+    sessionStorage.setItem(USER_KEY, JSON.stringify(res.usuario));
     setUser(res.usuario);
     setActiveRole(res.usuario.rol);
     return res.usuario;
